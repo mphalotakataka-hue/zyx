@@ -32,9 +32,8 @@ pub mod zyx_staking {
     }
 
     pub fn stake(ctx: Context<Action>, amount: u64, lock: i64) -> Result<()> {
-        // 60s is for testing only: remove it before mainnet
         require!(
-            matches!(lock, 60 | 86_400 | 604_800 | 2_592_000 | 7_776_000 | 31_536_000),
+            matches!(lock, 86_400 | 604_800 | 2_592_000 | 7_776_000 | 31_536_000),
             ZyxError::BadLock
         );
         accrue(&mut ctx.accounts.stake)?;

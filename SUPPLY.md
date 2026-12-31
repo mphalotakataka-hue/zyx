@@ -15,7 +15,6 @@ Total supply: 20,000,000 ZYX (fixed)
 ## Still to do before any real launch
 
 - Lock the founder share with a program
-- Remove the 60-second test staking period
 - Get an independent security audit
 - Move control to a multisig wallet
 - Get legal advice

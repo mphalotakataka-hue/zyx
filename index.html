@@ -81,6 +81,11 @@ footer{text-align:center;margin-top:22px}
   <label for="sendAmt">Amount (ZYX)</label>
   <input id="sendAmt" inputmode="decimal" placeholder="0.00">
   <button class="act gold" id="send">Send</button>
+  <div class="box" id="ask" hidden>
+    <div id="askText" style="white-space:pre-wrap;color:#f2f5ff"></div>
+    <button class="gold" id="askYes">Yes, send</button>
+    <button id="askNo">Cancel</button>
+  </div>
   <hr>
   <h2>Receive ZYX</h2>
   <div class="box" id="addr">Connect wallet to display your receiving address.</div>
@@ -112,6 +117,9 @@ footer{text-align:center;margin-top:22px}
   <div class="box" id="mState"></div>
   <button id="mStart">Start demo session</button>
   <button id="mClaim">Claim to demo balance</button>
+  <hr>
+  <p class="note">Watch ads (demo): 0.00003 demo ZYX per ad, up to 10 a day. No real ads are shown and nothing is paid to your wallet.</p>
+  <button id="mAd">Watch demo ad</button>
 </div>
 
 <div class="card"><h2>Activity</h2><div id="hist"></div></div>
@@ -171,6 +179,9 @@ const accrue = (i) => {
   p.last = t;
 };
 
+const adsToday = () => demo.adDay === new Date().toDateString() ? demo.adCount : 0;
+let adEnd = 0;
+
 /* ---------- state ---------- */
 let period = 1, wallet = null, chain = null, busy = false;
 let real = { bal: 0, staked: 0, reward: 0, pool: 0, unlock: 0 };
@@ -197,6 +208,9 @@ function render() {
   $("mState").textContent = demo.mineEnd
     ? "Session running: " + Math.ceil((demo.mineEnd - Date.now()) / 1000) + "s left" : "No session running";
   $("mStart").disabled = !!demo.mineEnd;
+  const seen = adsToday();
+  $("mAd").disabled = !!adEnd || seen >= 10;
+  $("mAd").textContent = adEnd ? "Demo ad playing..." : "Watch demo ad (" + seen + "/10 today)";
   setTag("balTag", !!chain);
   setTag("stakeTag", isReal());
   setTag("sendTag", !!chain);
@@ -260,6 +274,20 @@ function demoAction(name) {
   }
   log("DEMO: " + name + "d " + show(u) + " ZYX (" + label + ")");
 }
+
+/* ---------- send safety check ---------- */
+const askSend = (amount, address) => new Promise((done) => {
+  const known = (demo.sent || []).includes(address);
+  $("askText").textContent = "Send " + amount + " ZYX to this address?\n\n" + address + "\n\n" +
+    (known ? "You have sent to this address before from this browser."
+      : "WARNING: new address. Check every character. A sent transfer cannot be undone.");
+  $("ask").hidden = false;
+  say("Check the details below the Send button.");
+  $("ask").scrollIntoView({ block: "center" });
+  const finish = (ok) => { $("ask").hidden = true; done(ok); };
+  $("askYes").onclick = () => finish(true);
+  $("askNo").onclick = () => finish(false);
+});
 
 /* ---------- real devnet actions ---------- */
 function makeChain(me) {
@@ -339,12 +367,14 @@ function makeChain(me) {
       if (to.equals(me)) throw new Error("That is your own address");
       const u = toUnits($("sendAmt").value);
       if (u > (await balance(mine))) throw new Error("Not enough ZYX");
+      if (!(await askSend(show(u), to.toString()))) throw new Error("Send cancelled. Nothing was sent.");
       const dest = tokensOf(to);
       const sig = await submit([
         ix(ATA, [signer, w(dest), r(to), r(MINT), r(SYSTEM), r(TOKEN)], new Uint8Array([1])),
         ix(TOKEN, [w(mine), r(MINT), w(dest), { pubkey: me, isSigner: true, isWritable: false }],
           bytes([12], u, [6]))
       ]);
+      demo.sent = [...new Set([...(demo.sent || []), to.toString()])].slice(-50);
       return log("REAL: sent " + show(u) + " ZYX", sig);
     }
     const registered = await connection.getAccountInfo(stake);
@@ -409,6 +439,15 @@ $("skip").onclick = () => { demo.offset += 30 * DAY; say("Demo time moved 30 day
 $("reset").onclick = () => { demo = fresh(); save(); say("Demo reset."); render(); renderHistory(); };
 $("mStart").onclick = () => {
   demo.mineEnd = Date.now() + 30000; log("DEMO: mining session started"); render(); renderHistory();
+};
+$("mAd").onclick = () => {
+  if (adEnd || adsToday() >= 10) return;
+  adEnd = Date.now() + 5000; render();
+  setTimeout(() => {
+    demo.adCount = adsToday() + 1; demo.adDay = new Date().toDateString();
+    demo.mine += 30; adEnd = 0;
+    log("DEMO: watched ad, +0.00003 ZYX"); render(); renderHistory();
+  }, 5000);
 };
 $("mClaim").onclick = () => {
   if (!demo.mine) return say("Nothing to claim yet.");

@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZIYONX Dashboard (Devnet prototype)</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:radial-gradient(circle at 90% 0,#1b2c52 0,#080d1a 45%) #080d1a;color:#f2f5ff;font-family:system-ui,sans-serif}
+main{max-width:430px;margin:auto;padding:18px 16px 40px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+header img{width:54px;height:54px;border-radius:16px;border:1px solid #9c7c34}
+h1{font-size:22px;letter-spacing:3px;margin:0;color:#e9c46a}
+header small{display:block;letter-spacing:1.5px;font-size:10px}
+h2{font-size:18px;margin:0}h3{font-size:16px;margin:20px 0 4px}
+small,.note,label{color:#9fabc6;font-size:13px}
+label{display:block;margin-top:12px}
+.card{background:linear-gradient(160deg,#131f3a,#0c1528);border:1px solid #27375c;border-radius:20px;padding:18px;margin-top:14px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tag{font-size:11px;font-weight:700;border:1px solid #6b5a2a;background:#2a2413;color:#e9c46a;border-radius:20px;padding:5px 10px;white-space:nowrap}
+.tag.real{border-color:#3d8a6d;background:#10302a;color:#5fd9a4}
+header .tag{margin-left:auto}
+#bigBal{font-size:40px;font-weight:800;margin:14px 0 2px;overflow-wrap:anywhere}
+#bigBal span{font-size:18px;color:#e9c46a}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stats{margin-top:14px}
+.stats div{background:#0e182d;border:1px solid #27375c;border-radius:16px;padding:14px}
+.stats b{display:block;font-size:20px;margin-top:8px;overflow-wrap:anywhere}
+input,button{width:100%;border-radius:12px;padding:14px;font-size:15px;margin-top:10px}
+input{border:1px solid #34466e;background:#0a1324;color:#fff}
+button{border:1px solid #3a4c74;background:#1b2a48;color:#f2f5ff;font-weight:700}
+button.gold{border:0;background:linear-gradient(135deg,#ecca74,#bd8c35);color:#1a1205}
+button:disabled{opacity:.45}
+#periods button{margin:0;text-align:left;background:#0a1324;padding:10px 12px}
+#periods button small{display:block;font-weight:400;margin-top:2px}
+#periods button.on{border-color:#e9c46a;background:#2e2615}
+#periods button:first-child{grid-column:1/-1}
+.row{display:flex;justify-content:space-between;gap:8px;padding:5px 0}
+.row b{text-align:right;overflow-wrap:anywhere}
+hr{border:0;border-top:1px solid #27375c;margin:18px 0}
+.box{background:#0a1324;border-radius:12px;padding:12px;margin-top:10px;overflow-wrap:anywhere;font-size:14px;color:#9fabc6}
+#msg{position:sticky;top:0;z-index:2;background:#0e182d;border:1px solid #6b5a2a;border-radius:12px;padding:10px 12px;font-size:14px;color:#e9c46a;overflow-wrap:anywhere}
+#hist a{color:#5fd9a4}
+footer{text-align:center;margin-top:22px}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <img src="data:image/jpeg;base64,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" alt="ZIYONX logo">
+  <div><h1>ZIYONX</h1><small>DECENTRALIZED DIGITAL ECONOMY</small></div>
+  <span class="tag real">DEVNET</span>
+</header>
+<div id="msg">Demo mode. Connect a wallet for real devnet actions.</div>
+
+<div class="card">
+  <div class="head"><small>WALLET BALANCE</small><span class="tag" id="balTag"></span></div>
+  <div id="bigBal"></div>
+  <small id="who">Wallet not connected</small>
+  <div class="two">
+    <button class="gold" id="connect">Connect wallet</button>
+    <button id="copy" disabled>Copy address</button>
+  </div>
+  <div id="open" hidden>
+    <button id="phantom">Open in Phantom</button>
+    <button id="solflare">Open in Solflare</button>
+  </div>
+</div>
+
+<div class="two stats">
+  <div><small>Total staked</small><b id="tStaked"></b></div>
+  <div><small>Claimable rewards</small><b id="tReward"></b></div>
+  <div><small>Reward pool</small><b id="tPool"></b></div>
+  <div><small>Unclaimed mining (demo)</small><b id="tMine"></b></div>
+</div>
+
+<div class="card">
+  <div class="head"><h2>Send ZYX</h2><span class="tag" id="sendTag"></span></div>
+  <label for="to">Recipient Solana address</label>
+  <input id="to" placeholder="Paste recipient wallet address" autocomplete="off">
+  <label for="sendAmt">Amount (ZYX)</label>
+  <input id="sendAmt" inputmode="decimal" placeholder="0.00">
+  <button class="act gold" id="send">Send</button>
+  <div class="box" id="ask" hidden>
+    <div id="askText" style="white-space:pre-wrap;color:#f2f5ff"></div>
+    <button class="gold" id="askYes">Yes, send</button>
+    <button id="askNo">Cancel</button>
+  </div>
+  <hr>
+  <h2>Receive ZYX</h2>
+  <div class="box" id="addr">Connect wallet to display your receiving address.</div>
+  <button id="copy2" disabled>Copy receiving address</button>
+</div>
+
+<div class="card">
+  <div class="head"><h2>Staking</h2><span class="tag" id="stakeTag"></span></div>
+  <label>Choose lock period</label>
+  <div class="two" id="periods" style="margin-top:8px"></div>
+  <div class="row" style="margin-top:12px"><span>Rate (yearly)</span><b id="rate"></b></div>
+  <div class="row"><span>Staked in this period</span><b id="pStaked"></b></div>
+  <div class="row"><span>Reward in this period</span><b id="pReward"></b></div>
+  <div class="row"><span>Unlocks in</span><b id="pLock"></b></div>
+  <div class="row"><span>Last staked</span><b id="pSince"></b></div>
+  <div class="row"><span>Can unstake on</span><b id="pUntil"></b></div>
+  <label for="stakeAmt">Amount (ZYX)</label>
+  <input id="stakeAmt" inputmode="decimal" placeholder="Enter amount">
+  <button class="act gold" id="stake">Stake</button>
+  <hr>
+  <h2>Unstake / claim</h2>
+  <button class="act" id="unstake">Unstake</button>
+  <button class="act" id="claim">Claim rewards</button>
+  <div id="old" hidden>
+    <hr>
+    <h2>Earlier stake</h2>
+    <div class="row"><span>Staked</span><b id="oStaked"></b></div>
+    <div class="row"><span>Reward</span><b id="oReward"></b></div>
+    <div class="row"><span>Can unstake on</span><b id="oUntil"></b></div>
+    <button class="act" id="oldUnstake">Unstake earlier stake</button>
+    <button class="act" id="oldClaim">Claim earlier reward</button>
+  </div>
+  <button id="skip">Demo: skip 30 days</button>
+  <p class="note">All lock periods earn 10% a year on devnet test tokens. Each period has its own timer. Adding to a period restarts that period's timer only. Unstake and Claim work on the period you have selected. You can claim rewards while locked. Not a promise of returns.</p>
+</div>
+
+<div class="card">
+  <div class="head"><h2>Phone mining</h2><span class="tag">DEMO ONLY</span></div>
+  <p class="note">An app-based participation and reward programme, not proof-of-work mining. No coins are created or sent to your wallet.</p>
+  <div class="box" id="mState"></div>
+  <button id="mStart">Start demo session</button>
+  <button id="mClaim">Claim to demo balance</button>
+  <hr>
+  <p class="note">Watch ads (demo): 0.00003 demo ZYX per ad, up to 10 a day. No real ads are shown and nothing is paid to your wallet.</p>
+  <button id="mAd">Watch demo ad</button>
+</div>
+
+<div class="card"><h2>Activity</h2><div id="hist"></div></div>
+
+<footer><small>ZIYONX prototype · Solana devnet · test tokens with no money value</small>
+  <button id="reset">Reset demo</button></footer>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@solana/web3.js@1.95.3/lib/index.iife.min.js"></script>
+<script>
+const $ = (i) => document.getElementById(i);
+const say = (t) => { $("msg").textContent = t; };
+const ONE = 1000000, DAY = 86400000, YEAR = 31536000000;
+const PERIODS = [
+  { secs: 86400, rate: 10, name: "24 Hours", sub: "1 day" },
+  { secs: 604800, rate: 10, name: "Weekly", sub: "7 days" },
+  { secs: 2592000, rate: 10, name: "Monthly", sub: "30 days" },
+  { secs: 7776000, rate: 10, name: "3 Months", sub: "90 days" },
+  { secs: 31536000, rate: 10, name: "Yearly", sub: "365 days" }
+];
+const wait = (ms) => {
+  const s = Math.ceil(ms / 1000);
+  if (s >= 172800) return Math.ceil(s / 86400) + " days";
+  if (s >= 3600) return Math.ceil(s / 3600) + " hours";
+  return s >= 60 ? Math.ceil(s / 60) + " min" : s + " sec";
+};
+
+const show = (units) => {
+  const s = BigInt(Math.floor(Number(units))).toString().padStart(7, "0");
+  const whole = BigInt(s.slice(0, -6)).toLocaleString("en-US");
+  const part = s.slice(-6).replace(/0+$/, "");
+  return part ? whole + "." + part : whole;
+};
+const toUnits = (t) => {
+  const m = t.trim().match(/^(\d{1,8})(?:\.(\d{1,6}))?$/);
+  const u = m ? Number(m[1]) * ONE + Number((m[2] || "").padEnd(6, "0")) : 0;
+  if (u <= 0) throw new Error("Type an amount, for example 100");
+  return u;
+};
+
+const dateText = (ms) => ms ? new Date(ms).toLocaleString([], {
+  day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "Not available";
+
+// The program does not store the stake date, so read it from the account's history.
+async function lastStakeTime(connection, account, name = "Stake") {
+  const list = await connection.getSignaturesForAddress(account, { limit: 15 });
+  for (const item of list) {
+    if (item.err) continue;
+    const tx = await connection.getTransaction(item.signature,
+      { commitment: "confirmed", maxSupportedTransactionVersion: 0 });
+    if (tx?.meta?.logMessages?.includes("Program log: Instruction: " + name)) return tx.blockTime * 1000;
+  }
+  return 0;
+}
+
+/* ---------- saved demo data ---------- */
+const fresh = () => ({ bal: 1000 * ONE, offset: 0, mine: 0, mineEnd: 0,
+  stakes: PERIODS.map(() => ({ amt: 0, pending: 0, last: 0, unlock: 0 })), hist: [] });
+let demo = fresh();
+try { demo = JSON.parse(localStorage.getItem("zyx-demo-v2")) || demo; } catch (e) {}
+if (demo.stakes.length > PERIODS.length) {
+  const old = demo.stakes.shift();
+  demo.bal += old.amt + Math.floor(old.pending);
+}
+const save = () => { try { localStorage.setItem("zyx-demo-v2", JSON.stringify(demo)); } catch (e) {} };
+const now = () => Date.now() + demo.offset;
+const log = (text, sig) => {
+  demo.hist.unshift({ text, sig: sig || "", at: new Date().toLocaleString() });
+  demo.hist = demo.hist.slice(0, 50);
+  save();
+};
+const accrue = (i) => {
+  const p = demo.stakes[i], t = now();
+  if (p.amt) p.pending += p.amt * PERIODS[i].rate / 100 * (t - p.last) / YEAR;
+  p.last = t;
+};
+
+const adsToday = () => demo.adDay === new Date().toDateString() ? demo.adCount : 0;
+let adEnd = 0;
+
+/* ---------- state ---------- */
+let period = 0, wallet = null, chain = null, busy = false;
+const none = () => ({ staked: 0, reward: 0, unlock: 0, since: 0 });
+let real = { bal: 0, pool: 0, old: none(), pos: PERIODS.map(none) };
+const isReal = () => !!chain;
+
+function render() {
+  demo.stakes.forEach((_, i) => accrue(i));
+  if (demo.mineEnd && Date.now() >= demo.mineEnd) {
+    demo.mine += ONE; demo.mineEnd = 0; log("DEMO: mining session finished, +1 ZYX");
+  }
+  const sum = (k) => demo.stakes.reduce((a, p) => a + p[k], 0);
+  const total = (k) => real.pos.reduce((a, q) => a + q[k], real.old[k]);
+  const setTag = (id, live) => {
+    $(id).textContent = live ? "REAL DEVNET" : "SIMULATED";
+    $(id).className = "tag" + (live ? " real" : "");
+  };
+  $("bigBal").textContent = show(chain ? real.bal : demo.bal) + " ";
+  const unit = document.createElement("span");
+  unit.textContent = "ZYX";
+  $("bigBal").append(unit);
+  $("tStaked").textContent = show(chain ? total("staked") : sum("amt")) + " ZYX";
+  $("tReward").textContent = show(chain ? total("reward") : sum("pending")) + " ZYX";
+  $("tPool").textContent = chain ? show(real.pool) + " ZYX" : "Connect to view";
+  $("tMine").textContent = show(demo.mine) + " ZYX";
+  $("mState").textContent = demo.mineEnd
+    ? "Session running: " + Math.ceil((demo.mineEnd - Date.now()) / 1000) + "s left" : "No session running";
+  $("mStart").disabled = !!demo.mineEnd;
+  const seen = adsToday();
+  $("mAd").disabled = !!adEnd || seen >= 10;
+  $("mAd").textContent = adEnd ? "Demo ad playing..." : "Watch demo ad (" + seen + "/10 today)";
+  setTag("balTag", !!chain);
+  setTag("stakeTag", isReal());
+  setTag("sendTag", !!chain);
+  const p = demo.stakes[period];
+  const q = real.pos[period], o = real.old;
+  $("rate").textContent = PERIODS[period].rate + "%";
+  $("pStaked").textContent = show(isReal() ? q.staked : p.amt);
+  $("pReward").textContent = show(isReal() ? q.reward : p.pending);
+  const until = isReal() ? q.unlock * 1000 - Date.now() : p.amt ? p.unlock - now() : 0;
+  const held = isReal() ? q.staked : p.amt;
+  $("pLock").textContent = !held ? "Nothing staked" : until > 0 ? wait(until) : "Unlocked";
+  const ends = isReal() ? q.unlock * 1000 : p.unlock - demo.offset;
+  $("pSince").textContent = !held ? "-" : dateText(isReal() ? q.since : p.since);
+  $("pUntil").textContent = !held ? "-" : dateText(ends);
+  $("old").hidden = !isReal() || !(o.staked || o.reward >= 1);
+  $("oStaked").textContent = show(o.staked) + " ZYX";
+  $("oReward").textContent = show(o.reward) + " ZYX";
+  $("oUntil").textContent = o.staked ? dateText(o.unlock * 1000) : "-";
+  $("skip").hidden = isReal();
+  [...$("periods").children].forEach((b, i) => { b.className = (i === period ? "on" : ""); });
+}
+
+function renderHistory() {
+  const box = $("hist");
+  box.textContent = demo.hist.length ? "" : "Nothing yet.";
+  demo.hist.forEach((h) => {
+    const d = document.createElement("div");
+    d.className = "row";
+    const left = document.createElement("span");
+    left.textContent = h.text;
+    const right = document.createElement(h.sig ? "a" : "small");
+    right.textContent = h.sig ? "View" : h.at;
+    if (h.sig) {
+      right.href = "https://explorer.solana.com/tx/" + encodeURIComponent(h.sig) + "?cluster=devnet";
+      right.target = "_blank";
+      right.rel = "noopener";
+    }
+    d.append(left, right);
+    box.append(d);
+  });
+}
+
+/* ---------- demo actions ---------- */
+function demoAction(name) {
+  if (name === "send") {
+    const u = toUnits($("sendAmt").value);
+    if (!$("to").value.trim()) throw new Error("Type a recipient");
+    if (u > demo.bal) throw new Error("Not enough demo ZYX");
+    demo.bal -= u;
+    return log("DEMO: sent " + show(u) + " ZYX");
+  }
+  accrue(period);
+  const p = demo.stakes[period], label = PERIODS[period].name;
+  if (name === "claim") {
+    const r = Math.floor(p.pending);
+    if (!r) throw new Error("No reward yet. Stake, then skip 30 days.");
+    p.pending -= r; demo.bal += r;
+    return log("DEMO: claimed " + show(r) + " ZYX (" + label + ")");
+  }
+  const u = toUnits($("stakeAmt").value);
+  if (name === "stake") {
+    if (u > demo.bal) throw new Error("Not enough demo ZYX");
+    demo.bal -= u; p.amt += u;
+    p.unlock = Math.max(p.unlock, now() + PERIODS[period].secs * 1000);
+    p.since = Date.now();
+  } else {
+    if (u > p.amt) throw new Error("You have not staked that much");
+    if (now() < p.unlock) throw new Error("Still locked");
+    p.amt -= u; demo.bal += u;
+  }
+  log("DEMO: " + name + "d " + show(u) + " ZYX (" + label + ")");
+}
+
+/* ---------- send safety check ---------- */
+const askSend = (amount, address) => new Promise((done) => {
+  const known = (demo.sent || []).includes(address);
+  $("askText").textContent = "Send " + amount + " ZYX to this address?\n\n" + address + "\n\n" +
+    (known ? "You have sent to this address before from this browser."
+      : "WARNING: new address. Check every character. A sent transfer cannot be undone.");
+  $("ask").hidden = false;
+  say("Check the details below the Send button.");
+  $("ask").scrollIntoView({ block: "center" });
+  const finish = (ok) => { $("ask").hidden = true; done(ok); };
+  $("askYes").onclick = () => finish(true);
+  $("askNo").onclick = () => finish(false);
+});
+
+/* ---------- real devnet actions ---------- */
+function makeChain(me) {
+  const web3 = solanaWeb3;
+  const key = (s) => new web3.PublicKey(s);
+  const PROGRAM = key("EDrZf4j1MDjYtDxLPdGiciKvKpjFHic3BQtEQK2ps2nF");
+  const MINT = key("A5FhjXGCZK5kHwNNetcxnJtqRVyCMRpHRdvdCbv3Ep5x");
+  const TOKEN = key("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA");
+  const ATA = key("ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL");
+  const SYSTEM = web3.SystemProgram.programId;
+  const connection = new web3.Connection("https://api.devnet.solana.com", "confirmed");
+  const text = (s) => new TextEncoder().encode(s);
+  const find = (seeds, program = PROGRAM) =>
+    web3.PublicKey.findProgramAddressSync(seeds, program)[0];
+  const tokensOf = (owner) => find([owner.toBytes(), TOKEN.toBytes(), MINT.toBytes()], ATA);
+  const pool = find([text("pool")]);
+  const stakeVault = find([text("stake_vault")]);
+  const rewardVault = find([text("reward_vault")]);
+  const oldStake = find([text("stake2"), me.toBytes()]);
+  const i64 = (n) => {
+    const d = new Uint8Array(8);
+    new DataView(d.buffer).setBigInt64(0, BigInt(n), true);
+    return d;
+  };
+  const positions = PERIODS.map((p) => find([text("pos"), me.toBytes(), i64(p.secs)]));
+  const mine = tokensOf(me);
+  const r = (pubkey) => ({ pubkey, isSigner: false, isWritable: false });
+  const w = (pubkey) => ({ pubkey, isSigner: false, isWritable: true });
+  const signer = { pubkey: me, isSigner: true, isWritable: true };
+  const ix = (programId, keys, data) =>
+    new web3.TransactionInstruction({ programId, keys, data });
+  const bytes = (head, amount, tail = []) => {
+    const d = new Uint8Array(head.length + 8 + tail.length);
+    d.set(head);
+    new DataView(d.buffer).setBigUint64(head.length, BigInt(amount), true);
+    d.set(tail, head.length + 8);
+    return d;
+  };
+  const balance = async (a) => (await connection.getAccountInfo(a))
+    ? Number((await connection.getTokenAccountBalance(a)).value.amount) : 0;
+
+  const read = (info) => {
+    if (!info) return none();
+    const v = new DataView(info.data.buffer, info.data.byteOffset);
+    const staked = Number(v.getBigUint64(8, true));
+    const secs = Math.max(0, Math.floor(Date.now() / 1000) - Number(v.getBigInt64(24, true)));
+    return { staked, since: 0, unlock: Number(v.getBigInt64(32, true)),
+      reward: Number(v.getBigUint64(16, true)) + staked * secs * 0.1 / 31536000 };
+  };
+
+  async function refresh() {
+    const infos = await connection.getMultipleAccountsInfo([oldStake, ...positions]);
+    const [old, ...pos] = infos.map(read);
+    for (let i = 0; i < pos.length; i++) {
+      const q = pos[i], before = real.pos[i];
+      if (!q.staked) continue;
+      // look the date up again only when this period has changed
+      q.since = q.staked === before.staked && q.unlock === before.unlock && before.since
+        ? before.since
+        : await lastStakeTime(connection, positions[i], "StakePos").catch(() => 0);
+    }
+    real = { old, pos, bal: await balance(mine), pool: await balance(rewardVault) };
+  }
+
+  async function submit(list) {
+    const tx = new web3.Transaction().add(...list);
+    const latest = await connection.getLatestBlockhash();
+    tx.feePayer = me;
+    tx.recentBlockhash = latest.blockhash;
+    say("Approve in your wallet...");
+    const signed = await wallet.signTransaction(tx);
+    say("Sending...");
+    const sig = await connection.sendRawTransaction(signed.serialize());
+    const result = await connection.confirmTransaction({ signature: sig, ...latest });
+    if (result.value.err) throw new Error("The transaction failed");
+    return sig;
+  }
+
+  async function program(name, account, args = []) {
+    const hash = await crypto.subtle.digest("SHA-256", text("global:" + name));
+    const data = [...new Uint8Array(hash).slice(0, 8)];
+    args.forEach((a) => data.push(...i64(a)));
+    const keys = name === "open"
+      ? [signer, w(account), r(SYSTEM)]
+      : [signer, r(pool), w(account), r(MINT), w(mine), w(stakeVault), w(rewardVault), r(TOKEN)];
+    return ix(PROGRAM, keys, new Uint8Array(data));
+  }
+
+  async function action(name) {
+    if (name === "send") {
+      let to;
+      try { to = key($("to").value.trim()); } catch (e) { throw new Error("That address is not valid"); }
+      if (!web3.PublicKey.isOnCurve(to.toBytes())) throw new Error("Use a wallet address, not a token address");
+      if (to.equals(me)) throw new Error("That is your own address");
+      const u = toUnits($("sendAmt").value);
+      if (u > (await balance(mine))) throw new Error("Not enough ZYX");
+      if (!(await askSend(show(u), to.toString()))) throw new Error("Send cancelled. Nothing was sent.");
+      const dest = tokensOf(to);
+      const sig = await submit([
+        ix(ATA, [signer, w(dest), r(to), r(MINT), r(SYSTEM), r(TOKEN)], new Uint8Array([1])),
+        ix(TOKEN, [w(mine), r(MINT), w(dest), { pubkey: me, isSigner: true, isWritable: false }],
+          bytes([12], u, [6]))
+      ]);
+      demo.sent = [...new Set([...(demo.sent || []), to.toString()])].slice(-50);
+      return log("REAL: sent " + show(u) + " ZYX", sig);
+    }
+    const locked = (q) => {
+      if (q.unlock * 1000 > Date.now())
+        throw new Error("Still locked for " + wait(q.unlock * 1000 - Date.now()));
+    };
+    if (name === "oldClaim" || name === "oldUnstake") {
+      const claiming = name === "oldClaim";
+      if (!claiming) {
+        if (!real.old.staked) throw new Error("Nothing left to unstake");
+        locked(real.old);
+      }
+      const sig = await submit([await program(claiming ? "claim" : "unstake", oldStake,
+        claiming ? [] : [real.old.staked])]);
+      return log("REAL: " + (claiming ? "claimed earlier reward" : "unstaked earlier stake"), sig);
+    }
+    const account = positions[period], q = real.pos[period], lock = PERIODS[period].secs;
+    const label = PERIODS[period].name;
+    const opened = await connection.getAccountInfo(account);
+    if (name !== "stake" && !opened) throw new Error("Nothing staked in " + label);
+    const u = name === "claim" ? 0 : toUnits($("stakeAmt").value);
+    if (name === "stake" && u > (await balance(mine))) throw new Error("Not enough ZYX");
+    if (name === "unstake") {
+      if (u > q.staked) throw new Error("You have not staked that much in " + label);
+      locked(q);
+    }
+    const list = opened ? [] : [await program("open", account, [lock])];
+    list.push(await program(name + "_pos", account, name === "claim" ? [lock] : [lock, u]));
+    const sig = await submit(list);
+    log("REAL: " + name + (u ? " " + show(u) + " ZYX" : " reward") + " (" + label + ")", sig);
+  }
+
+  return { refresh, action };
+}
+
+/* ---------- controls ---------- */
+async function act(name) {
+  if (busy) return;
+  busy = true;
+  document.querySelectorAll(".act").forEach((b) => { b.disabled = true; });
+  try {
+    const live = name === "send" ? !!chain : isReal();
+    if (live) {
+      await chain.action(name);
+      say("Done on devnet: " + name);
+      await chain.refresh().catch(() => say("Sent, but balances could not reload."));
+    } else {
+      demoAction(name);
+      say("Demo " + name + " done.");
+    }
+    save();
+  } catch (e) {
+    say("Problem: " + e.message);
+  } finally {
+    busy = false;
+    document.querySelectorAll(".act").forEach((b) => { b.disabled = false; });
+    render();
+    renderHistory();
+  }
+}
+["send", "stake", "unstake", "claim", "oldUnstake", "oldClaim"].forEach((n) => { $(n).onclick = () => act(n); });
+
+PERIODS.forEach((p, i) => {
+  const b = document.createElement("button");
+  b.textContent = p.name;
+  const sub = document.createElement("small");
+  sub.textContent = p.sub;
+  b.append(sub);
+  b.onclick = () => { period = i; render(); };
+  $("periods").append(b);
+});
+
+$("skip").onclick = () => { demo.offset += 30 * DAY; say("Demo time moved 30 days."); save(); render(); };
+$("reset").onclick = () => { demo = fresh(); save(); say("Demo reset."); render(); renderHistory(); };
+$("mStart").onclick = () => {
+  demo.mineEnd = Date.now() + 30000; log("DEMO: mining session started"); render(); renderHistory();
+};
+$("mAd").onclick = () => {
+  if (adEnd || adsToday() >= 10) return;
+  adEnd = Date.now() + 5000; render();
+  setTimeout(() => {
+    demo.adCount = adsToday() + 1; demo.adDay = new Date().toDateString();
+    demo.mine += 30; adEnd = 0;
+    log("DEMO: watched ad, +0.00003 ZYX"); render(); renderHistory();
+  }, 5000);
+};
+$("mClaim").onclick = () => {
+  if (!demo.mine) return say("Nothing to claim yet.");
+  log("DEMO: claimed " + show(demo.mine) + " mined ZYX");
+  demo.bal += demo.mine; demo.mine = 0; save(); say("Added to demo balance."); render(); renderHistory();
+};
+const copyAddress = async () => {
+  if (!chain) return say("Connect a wallet first.");
+  try { await navigator.clipboard.writeText($("addr").textContent); say("Address copied."); }
+  catch (e) { say("Press and hold the address to copy it."); }
+};
+$("copy").onclick = $("copy2").onclick = copyAddress;
+
+const openIn = (base) => {
+  location.href = base + encodeURIComponent(location.href) + "?ref=" + encodeURIComponent(location.origin);
+};
+$("phantom").onclick = () => openIn("https://phantom.app/ul/browse/");
+$("solflare").onclick = () => openIn("https://solflare.com/ul/v1/browse/");
+
+$("connect").onclick = async () => {
+  wallet = window.phantom?.solana || (window.solflare?.isSolflare ? window.solflare : null) || window.solana;
+  if (!wallet) { $("open").hidden = false; return say("No wallet in this browser. Demo mode still works."); }
+  if (!window.solanaWeb3) return say("Could not load Solana tools. Reload the page.");
+  try {
+    const res = await wallet.connect();
+    const me = new solanaWeb3.PublicKey((res?.publicKey || wallet.publicKey).toString());
+    chain = makeChain(me);
+    $("who").textContent = "Connected: " + me.toString().slice(0, 4) + "..." + me.toString().slice(-4);
+    $("copy").disabled = $("copy2").disabled = false;
+    $("addr").textContent = me.toString();
+    say("Connected. Loading...");
+    await chain.refresh();
+    say("Connected to devnet.");
+  } catch (e) {
+    say("Problem: " + e.message);
+  }
+  render();
+};
+
+render();
+renderHistory();
+setInterval(render, 1000);
+setInterval(() => { if (chain && !busy) chain.refresh().catch(() => {}); }, 20000);
+</script>
+</body>
+</html>

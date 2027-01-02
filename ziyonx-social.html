@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ZIYONX SOCIAL</title>
+<meta name="claude:search" content="A prototype social feed for ZYX creators. Write posts with optional photos, like them, and watch a demo ZYX reward balance grow. Navy and gold design.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#080d1c;--panel:#121d36;--line:#2b3a59;--gold:#e8c36b;--muted:#9aa8c1;--text:#f5f7fb;--green:#72d6b0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 "Bricolage Grotesque",system-ui,sans-serif}
+.wrap{max-width:980px;margin:auto;padding:0 18px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 0;border-bottom:1px solid var(--line)}
+.brand{font-weight:800;color:var(--gold);letter-spacing:1px}
+header a{background:#4a63f5;color:#fff;text-decoration:none;font-weight:600;font-size:15px;padding:9px 18px;border-radius:12px;white-space:nowrap}
+h1{font-size:clamp(30px,6vw,46px);line-height:1.15;letter-spacing:-.02em;margin:28px 0 6px;color:var(--text)}
+.lead{color:var(--muted);max-width:44ch;margin:0 0 22px;font-size:16px}
+.grid{display:grid;gap:28px}
+@media(min-width:760px){.grid{grid-template-columns:1fr 300px;align-items:start}}
+.grid>*{min-width:0}
+form,aside,article,.empty{background:var(--panel);border-radius:18px;padding:18px}
+article,.empty{margin-top:14px}
+h2{font-size:20px;margin:0 0 12px}
+textarea,input{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit;margin-bottom:10px}
+textarea{min-height:52px;resize:vertical}
+form{padding:12px}form h2{display:none}form input,form textarea{padding:8px 10px;margin-bottom:6px;font-size:14px}form .primary{padding:8px}
+button{font:inherit;cursor:pointer}
+.primary{width:100%;padding:12px;border:0;border-radius:10px;background:var(--gold);color:#17120a;font-weight:800}
+:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+#error{color:#ffabab;margin:8px 0 0}
+.meta{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:14px}
+.meta strong{color:var(--text)}
+article p{white-space:pre-wrap;overflow-wrap:anywhere}
+article img{width:100%;max-height:380px;object-fit:cover;border-radius:10px;margin-bottom:10px}
+article button{background:none;border:1px solid var(--line);color:var(--text);border-radius:20px;padding:5px 14px}
+article button[aria-pressed=true]{color:var(--gold);border-color:var(--gold)}
+.stat{font-size:56px;font-weight:800;color:var(--gold);line-height:1.1}
+.note{color:var(--muted);font-size:13px}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.acts button{font-size:14px;padding:4px 11px}
+.meta{align-items:center}
+.av{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--line);color:var(--gold);margin-right:10px}
+form,aside,article,.empty{border:1px solid var(--line)}
+.top{background:var(--panel);border:1px solid var(--gold);border-radius:12px;padding:8px 12px;margin-bottom:12px;font-size:14px}
+.top h2{font-size:15px;margin:0 0 2px}.top ol{padding-left:20px}
+aside h2{font-size:16px}aside .stat{font-size:30px}aside p{margin:6px 0}aside{padding:12px;font-size:14px}
+.lead{display:none}h1{font-size:24px;margin:14px 0}
+.top ol,.top p{margin:0}
+#plus{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));width:58px;height:58px;border:0;border-radius:50%;background:#4a63f5;color:#fff;font-size:32px;line-height:1}
+.wrap{padding-bottom:70px}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:2;background:var(--bg)}
+h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.top{margin-top:14px;border-color:var(--line)!important}
+.acts button{min-height:34px;border-color:transparent!important;background:var(--bg)!important}
+.badge{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--gold);color:#17120a;font-size:10px;font-weight:800;margin-left:4px;vertical-align:middle}
+body[data-v=person] .badge,#verify{background:#1d9bf0;color:#fff}
+footer{color:var(--muted);font-size:13px;padding:40px 0 24px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><span class="brand">ZIYONX SOCIAL</span><a href="#rewards">Rewards <span id="balance">0 demo ZYX</span></a></header>
+<h1>Share. Create. Earn.</h1>
+<p class="lead">The community for ZYX creators.</p>
+<section class="top">
+<h2>Top creators</h2>
+<div id="trend"></div>
+</section>
+<div class="grid">
+<main>
+<form id="form" novalidate hidden>
+<h2>Publish content</h2>
+<input id="username" maxlength="20" aria-label="Username" placeholder="Your username">
+<textarea id="content" rows="2" maxlength="1000" aria-label="Your post" placeholder="What would you like to share?"></textarea>
+<label class="note">Add a photo (optional)<input id="photo" type="file" accept="image/*"></label>
+<button class="primary">Publish post</button>
+<p id="error" role="alert"></p>
+</form>
+<div id="feed"></div>
+</main>
+<aside id="rewards">
+<h2>Get verified</h2>
+<p><strong>$5 a month, paid in ZIYONX tokens</strong>, for a verified badge on your profile.</p>
+<p class="note">Demo only. Nothing is charged and no one is really verified.</p>
+<button type="button" class="primary" id="verify"></button>
+<button type="button" class="primary" id="verifyCo" style="margin-top:8px"></button>
+<h2>Creator rewards</h2>
+<div class="stat" id="earned">0</div>
+<div>demo ZYX</div>
+<p>Following: <span id="following">0</span></p>
+<p><span id="posts">0</span> posts, <span id="likes">0</span> likes</p>
+<p>Automatic reward: 1 demo ZYX for every 15 likes. <span id="next"></span></p>
+<p class="note">Demo only. No real tokens are transferred. Real rewards need a connected wallet, published reward rules and on-chain verification.</p>
+</aside>
+</div>
+<footer>ZIYONX SOCIAL is an early prototype. Posts are saved only in this browser.</footer>
+</div>
+<button id="plus" type="button" aria-label="New post" aria-expanded="false">+</button>
+<script>
+const KEY="ziyonx_social_v2",el=id=>document.getElementById(id);
+let data={posts:[],earned:0};
+try{const old=JSON.parse(localStorage.getItem(KEY));if(old&&Array.isArray(old.posts))data=old}catch(e){}
+const safe=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+function save(){try{localStorage.setItem(KEY,JSON.stringify(data));el("error").textContent=""}catch(e){el("error").textContent="This browser couldn’t save your latest change."}render()}
+async function shrink(file){
+const img=await createImageBitmap(file),k=Math.min(1,900/Math.max(img.width,img.height)),c=document.createElement("canvas");
+c.width=img.width*k;c.height=img.height*k;c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+return c.toDataURL("image/jpeg",.75)}
+function render(){
+el("balance").textContent=data.earned+" demo ZYX";
+el("earned").textContent=data.earned;
+el("posts").textContent=data.posts.length;
+el("likes").textContent=data.posts.reduce((n,p)=>n+p.likes,0);
+el("next").textContent=15-data.posts.reduce((n,p)=>n+p.likes,0)%15+" more likes to the next one.";
+el("following").textContent=(data.following||[]).length;
+const kind=data.verified==="company"?"company":data.verified?"person":"";
+document.body.dataset.v=kind;
+el("verify").textContent=kind==="person"?"Remove personal badge":"Demo personal badge (blue)";
+el("verifyCo").textContent=kind==="company"?"Remove company badge":"Demo company badge (gold)";
+const score={};
+data.posts.filter(p=>!p.by).forEach(p=>score[p.author]=(score[p.author]||0)+p.likes+Object.values(p.r||{}).reduce((a,b)=>a+b,0));
+const top=Object.entries(score).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).slice(0,3);
+el("trend").innerHTML=top.length?"<ol>"+top.map(([n,s])=>`<li><strong>${safe(n)}</strong>${data.verified&&n===(data.name||"You")?' <span class="badge" title="Demo verified" aria-label="Demo verified">✔</span>':""} <span class="note">${Number(s)} likes and reactions</span></li>`).join("")+"</ol>":'<p class="note">Creators appear here once their posts get likes or reactions.</p>';
+el("feed").innerHTML=data.posts.length?data.posts.map((p,i)=>`<article><div class="meta"><strong><span class="av">${safe([...p.author][0].toUpperCase())}</span>${safe(p.author)}${data.verified&&p.author===(data.name||"You")?' <span class="badge" title="Demo verified" aria-label="Demo verified">✔</span>':""}</strong><span>${safe(p.date)}</span></div><p>${safe(p.text)}</p>${p.photo?`<img src="${safe(p.photo)}" alt="Image attached to post" onerror="this.remove()">`:""}${p.by?`<div class="note">⟳ Reposted by ${safe(p.by)}</div>`:""}<div class="acts">${p.author!==(data.name||"You")?`<button data-i="${i}" data-follow>${(data.following||[]).includes(p.author)?"Following":"Follow"}</button>`:""}<button data-i="${i}" aria-label="Like">👍 ${Number(p.likes)||0}</button>${["❤️","🔥","👏","😂"].map(x=>`<button data-i="${i}" data-r="${x}" aria-label="React ${x}">${x} ${Number(p.r?.[x])||""}</button>`).join("")}<button data-i="${i}" data-repost ${p.reposted||p.by?"disabled":""}>⟳ ${p.reposted?"Reposted":"Repost"}</button></div></article>`).join(""):'<div class="empty"><h2>No posts yet</h2>Tap + to write the first one.</div>';
+}
+el("feed").addEventListener("click",e=>{
+const b=e.target.closest("button");if(!b)return;
+const p=data.posts[b.dataset.i];if("follow" in b.dataset){const f=data.following||[];data.following=f.includes(p.author)?f.filter(n=>n!==p.author):[...f,p.author];save();return}
+if(b.dataset.r){p.r=p.r||{};p.r[b.dataset.r]=(p.r[b.dataset.r]||0)+1;save();return}
+if("repost" in b.dataset){p.reposted=true;data.posts.unshift({...p,id:String(Date.now()),by:data.name||"You",likes:0,r:{},reposted:false});save();return}
+p.likes++;
+const due=Math.floor(data.posts.reduce((n,x)=>n+x.likes,0)/15),paid=data.paid||0;
+if(due>paid){data.earned+=due-paid;data.paid=due}
+save();
+});
+el("form").addEventListener("submit",async e=>{
+e.preventDefault();
+const text=el("content").value.trim(),file=el("photo").files[0];
+let err=text||file?"":"Write something or add a photo before publishing.",photo="";
+if(!err&&file)try{photo=await shrink(file)}catch(x){err="That photo couldn’t be read. Try a JPG or PNG."}
+el("error").textContent=err;if(err)return;
+data.posts.unshift({id:String(Date.now()),author:data.name||"You",text,photo,likes:0,date:new Date().toLocaleDateString()});
+data.earned++;el("form").reset();el("username").value=data.name||"";save();toggle(false);
+});
+el("username").value=data.name||"";
+el("username").addEventListener("input",e=>{data.name=e.target.value.trim();save()});
+function toggle(open){el("form").hidden=!open;el("plus").textContent=open?"×":"+";el("plus").setAttribute("aria-expanded",open);if(open){el("form").scrollIntoView({block:"center"});el("content").focus({preventScroll:true})}}
+el("plus").addEventListener("click",()=>toggle(el("form").hidden));
+el("verify").addEventListener("click",()=>{data.verified=document.body.dataset.v==="person"?false:"person";save()});
+el("verifyCo").addEventListener("click",()=>{data.verified=document.body.dataset.v==="company"?false:"company";save()});
+render();
+</script>
+</body>
+</html>

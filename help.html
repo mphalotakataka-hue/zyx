@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZIYONX Help Chain (demo)</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#080d1a;color:#f2f5ff;font-family:system-ui,sans-serif}
+main{max-width:430px;margin:auto;padding:18px 16px 40px}
+h1{color:#e9c46a;font-size:22px;letter-spacing:2px;margin:0}h2{font-size:18px;margin:0 0 6px}
+a{color:#5fd9a4}.note{color:#9fabc6;font-size:13px}
+.card{background:#101b34;border:1px solid #27375c;border-radius:20px;padding:18px;margin-top:14px;overflow-wrap:anywhere}
+input,button{width:100%;border-radius:12px;padding:14px;font-size:15px;margin-top:10px}
+input{border:1px solid #34466e;background:#0a1324;color:#fff}
+button{border:1px solid #3a4c74;background:#1b2a48;color:#f2f5ff;font-weight:700}
+button.gold{border:0;background:linear-gradient(135deg,#ecca74,#bd8c35);color:#1a1205}
+button:disabled{opacity:.45}
+.item{background:#0a1324;border-radius:12px;padding:12px;margin-top:10px}
+fieldset{border:0;padding:0;margin:14px 0 0}legend{font-weight:700;margin-bottom:4px}
+label{display:block;padding:7px 0}label input{width:auto;margin:0 8px 0 0}
+#msg{position:sticky;top:0;background:#0e182d;border:1px solid #6b5a2a;border-radius:12px;padding:10px 12px;color:#e9c46a;font-size:14px;margin-top:12px}
+</style>
+</head>
+<body>
+<main>
+<h1>ZIYONX HELP CHAIN</h1>
+<p class="note">Demo only. No real ZYX moves. Saved only in this browser. <a href="index.html">Back to dashboard</a></p>
+<div id="msg">Your demo balance is shown below.</div>
+<div class="card"><h2>Demo balance: <span id="bal"></span> ZYX</h2>
+  <p class="note">Held for open tasks: <span id="held"></span> ZYX</p></div>
+
+<div class="card">
+  <h2>Post a task</h2>
+  <input id="title" maxlength="80" placeholder="What do you need help with?">
+  <input id="reward" inputmode="numeric" placeholder="Reward in demo ZYX">
+  <button class="gold" id="post">Post task</button>
+  <p class="note">The reward is held until you approve or cancel. In this demo you play both the poster and the helper.</p>
+  <div id="tasks"></div>
+</div>
+
+<div class="card">
+  <h2>7-day safety quiz</h2>
+  <div id="week"></div>
+  <form id="quiz"></form>
+  <button class="gold" id="answer">Submit today's answers</button>
+  <button id="again">Start a new week</button>
+  <button id="skip">Demo: go to next day</button>
+  <p class="note">A day counts when all 3 answers are right. 5 days pays 5, 6 days pays 7.5, 7 days pays 10 demo ZYX. Paid automatically when the week ends.</p>
+</div>
+<button id="reset">Reset demo</button>
+</main>
+<script>
+const $ = (i) => document.getElementById(i);
+const say = (t) => { $("msg").textContent = t; };
+const Q = [
+ ["Who should know your recovery phrase?", ["Only you", "Support staff", "A friend online"], 0],
+ ["Someone promises to double your coins. It is:", ["A good deal", "A scam", "Normal"], 1],
+ ["Before sending, you should:", ["Send quickly", "Check the full address", "Share your phrase"], 1],
+ ["Devnet tokens are worth:", ["Real money", "Gold", "No money"], 2],
+ ["A stranger sends a link asking you to connect. You:", ["Do not open it", "Connect at once", "Send them SOL"], 0],
+ ["A sent transfer can be:", ["Undone any time", "Not undone by you", "Undone by the website"], 1],
+ ["Where do you keep your recovery phrase?", ["In a chat", "Written on paper, kept safe", "On social media"], 1],
+ ["Support asks for your private key. You:", ["Give it", "Refuse", "Give half"], 1],
+ ["Before approving in your wallet, check:", ["The amount and action", "Nothing", "Only the colour"], 0],
+ ["Guaranteed high returns are:", ["Certain", "A warning sign", "The law"], 1],
+ ["Staking with a lock means:", ["You can always withdraw", "You wait until it unlocks", "Coins double"], 1],
+ ["An unknown token appears in your wallet. You:", ["Visit its website", "Ignore it", "Share your phrase"], 1]
+];
+const fresh = () => ({ bal: 100, tasks: [], start: 0, days: {}, paid: false, offset: 0 });
+let s = fresh();
+try { s = JSON.parse(localStorage.getItem("zyx-help-v3")) || s; } catch (e) {}
+const save = () => { try { localStorage.setItem("zyx-help-v3", JSON.stringify(s)); } catch (e) {} };
+const today = () => { const d = new Date();
+  return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000) + s.offset; };
+const dayNo = () => s.start ? today() - s.start : 0;
+const good = () => Object.values(s.days).filter(Boolean).length;
+const pay = (n) => n >= 7 ? 10 : n === 6 ? 7.5 : n === 5 ? 5 : 0;
+const over = () => s.start && (dayNo() >= 7 || s.days[6] !== undefined);
+const questions = () => [0, 1, 2].map((i) => Q[(dayNo() * 3 + i) % Q.length]);
+let shown = -1;
+
+function settle() {
+  if (!over() || s.paid) return;
+  s.paid = true; s.bal += pay(good()); save();
+  say("Week finished: " + good() + " of 7 days. Paid " + pay(good()) + " demo ZYX.");
+}
+function add(parent, tag, text) {
+  const e = document.createElement(tag); e.textContent = text; parent.append(e); return e;
+}
+function renderTasks() {
+  const box = $("tasks"); box.textContent = "";
+  s.tasks.forEach((t) => {
+    const d = add(box, "div", ""); d.className = "item";
+    add(d, "b", t.title);
+    add(d, "div", t.reward + " ZYX · " + t.state);
+    const btn = (label, fn) => { add(d, "button", label).onclick = () => { fn(); save(); render(); }; };
+    if (t.state === "open") {
+      btn("I will help", () => { t.state = "in progress"; });
+      btn("Cancel task", () => { t.state = "cancelled"; s.bal += t.reward; });
+    }
+    if (t.state === "in progress") btn("Mark as finished", () => { t.state = "waiting for approval"; });
+    if (t.state === "waiting for approval") {
+      btn("Approve and pay helper", () => { t.state = "paid to helper"; say("Helper paid " + t.reward + " demo ZYX."); });
+      btn("Not finished yet", () => { t.state = "in progress"; });
+    }
+  });
+}
+function renderQuiz() {
+  const done = over(), answered = s.days[dayNo()] !== undefined;
+  $("week").textContent = done
+    ? "Week finished: " + good() + " of 7 days. Reward: " + pay(good()) + " ZYX."
+    : "Day " + (dayNo() + 1) + " of 7 · correct days: " + good() + (answered ? " · Today is done." : "");
+  $("answer").hidden = !!done || answered;
+  $("quiz").hidden = !!done || answered;
+  $("again").hidden = !done;
+  $("skip").hidden = !!done || !s.start;
+  if (shown === dayNo()) return;
+  shown = dayNo();
+  $("quiz").textContent = "";
+  questions().forEach((q, i) => {
+    const f = add($("quiz"), "fieldset", ""); add(f, "legend", q[0]);
+    q[1].forEach((a, j) => {
+      const l = add(f, "label", ""), r = document.createElement("input");
+      r.type = "radio"; r.name = "q" + i; r.value = j; l.append(r, a);
+    });
+  });
+}
+function render() {
+  settle(); renderTasks(); renderQuiz();
+  $("bal").textContent = s.bal;
+  $("held").textContent = s.tasks.filter((t) => !["paid to helper", "cancelled"].includes(t.state))
+    .reduce((a, t) => a + t.reward, 0);
+}
+$("post").onclick = () => {
+  const title = $("title").value.trim(), reward = $("reward").value.trim();
+  if (!title) return say("Type the task first.");
+  if (!/^[1-9]\d{0,5}$/.test(reward)) return say("Reward must be a whole number.");
+  if (Number(reward) > s.bal) return say("Not enough demo ZYX.");
+  s.bal -= Number(reward); s.tasks.unshift({ title, reward: Number(reward), state: "open" });
+  $("title").value = $("reward").value = ""; save(); say("Task posted."); render();
+};
+$("answer").onclick = () => {
+  const picks = questions().map((q, i) => document.querySelector("input[name=q" + i + "]:checked"));
+  if (picks.some((p) => !p)) return say("Answer all 3 questions.");
+  const right = questions().filter((q, i) => Number(picks[i].value) === q[2]).length;
+  if (!s.start) s.start = today();
+  s.days[dayNo()] = right === 3; save();
+  say(right + " of 3 right today."); render();
+};
+$("skip").onclick = () => { s.offset += 1; save(); render(); };
+$("again").onclick = () => { s.start = 0; s.days = {}; s.paid = false; shown = -1; save(); render(); };
+$("reset").onclick = () => { s = fresh(); shown = -1; save(); say("Demo reset."); render(); };
+render();
+</script>
+</body>
+</html>
